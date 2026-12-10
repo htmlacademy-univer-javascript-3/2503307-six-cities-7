@@ -7,7 +7,7 @@ import ReviewList from '../../components/review-list/review-list';
 import ReviewForm from '../../components/review-form/review-form';
 import FavoriteButton from '../../components/favorite-button/favorite-button';
 import Spinner from '../../components/spinner/spinner';
-import {DEFAULT_MAP_CENTER, RATING_PERCENTAGE_FACTOR} from '../../constants';
+import {AppRoute, MapSettings, OfferSettings, RatingSettings, ReviewSettings} from '../../constants';
 import {AuthorizationStatus} from '../../store/authorization-status';
 import type {AppDispatch, RootState} from '../../store';
 import {fetchOfferData} from '../../store/action';
@@ -24,10 +24,6 @@ import {
   selectSortedReviews,
 } from '../../store/selectors';
 
-const MAX_NEARBY_OFFERS = 3;
-const MAX_REVIEWS = 10;
-const MAX_GALLERY_IMAGES = 6;
-
 function OfferPage() {
   const {id} = useParams<{id: string}>();
   const dispatch = useDispatch<AppDispatch>();
@@ -41,15 +37,15 @@ function OfferPage() {
   const offerDataError = useSelector((state: RootState) => selectOfferDataError(state));
   const isOfferNotFound = useSelector((state: RootState) => selectIsOfferNotFound(state));
   const authorizationStatus = useSelector((state: RootState) => selectAuthorizationStatus(state));
-  const displayedNearbyOffers = useMemo(() => nearbyOffers.slice(0, MAX_NEARBY_OFFERS), [nearbyOffers]);
-  const displayedReviews = useMemo(() => sortedReviews.slice(0, MAX_REVIEWS), [sortedReviews]);
-  const mapOffers = useMemo(() => rawOffer ? [rawOffer, ...rawNearbyOffers.slice(0, MAX_NEARBY_OFFERS)] : [], [rawNearbyOffers, rawOffer]);
+  const displayedNearbyOffers = useMemo(() => nearbyOffers.slice(0, OfferSettings.MaxNearbyOffers), [nearbyOffers]);
+  const displayedReviews = useMemo(() => sortedReviews.slice(0, ReviewSettings.MaxDisplayedCount), [sortedReviews]);
+  const mapOffers = useMemo(() => rawOffer ? [rawOffer, ...rawNearbyOffers.slice(0, OfferSettings.MaxNearbyOffers)] : [], [rawNearbyOffers, rawOffer]);
   const offerLatitude = offer?.cityLocation.latitude;
   const offerLongitude = offer?.cityLocation.longitude;
   const mapCenter = useMemo<[number, number]>(
     () => offerLatitude !== undefined && offerLongitude !== undefined
       ? [offerLatitude, offerLongitude]
-      : DEFAULT_MAP_CENTER,
+      : MapSettings.DefaultCenter,
     [offerLatitude, offerLongitude]
   );
 
@@ -60,7 +56,7 @@ function OfferPage() {
   }, [dispatch, id]);
 
   if (!id || (offerDataId === id && isOfferNotFound)) {
-    return <Navigate to="/404" replace />;
+    return <Navigate to={AppRoute.NotFound} replace />;
   }
 
   if (offerDataId !== id || isOfferDataLoading) {
@@ -71,7 +67,7 @@ function OfferPage() {
     return (
       <main className="page__main">
         <p role="alert">{offerDataError ?? 'Could not load this offer.'}</p>
-        <Link to="/">Return to the main page</Link>
+        <Link to={AppRoute.Main}>Return to the main page</Link>
       </main>
     );
   }
@@ -81,7 +77,7 @@ function OfferPage() {
       <section className="offer">
         <div className="offer__gallery-container container">
           <div className="offer__gallery">
-            {offer.images.slice(0, MAX_GALLERY_IMAGES).map((image) => (
+            {offer.images.slice(0, OfferSettings.MaxGalleryImages).map((image) => (
               <div className="offer__image-wrapper" key={image}>
                 <img className="offer__image" src={image} alt={offer.title} />
               </div>
@@ -103,7 +99,7 @@ function OfferPage() {
               />
             </div>
             <div className="offer__rating rating">
-              <div className="offer__stars rating__stars"><span style={{width: `${Math.round(offer.rating) * RATING_PERCENTAGE_FACTOR}%`}} /></div>
+              <div className="offer__stars rating__stars"><span style={{width: `${Math.round(offer.rating) * RatingSettings.PercentageFactor}%`}} /></div>
               <span className="offer__rating-value rating__value">{offer.rating}</span>
             </div>
             <ul className="offer__features">

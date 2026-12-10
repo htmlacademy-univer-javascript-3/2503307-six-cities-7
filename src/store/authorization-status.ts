@@ -1,5 +1,5 @@
 export enum AuthorizationStatus {
-  Unknown = 'UNKNOWN',
-  NoAuth = 'NO_AUTH',
-  Auth = 'AUTH',
+  Unknown = 'Unknown',
+  NoAuth = 'NoAuth',
+  Auth = 'Auth',
 }

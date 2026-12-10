@@ -22,7 +22,7 @@ export type OfferState = {
   reviewSendingError: string | null;
 };
 
-const initialState: OfferState = {
+const INITIAL_STATE: OfferState = {
   activeOffer: null,
   nearbyOffers: [],
   reviews: [],
@@ -34,7 +34,7 @@ const initialState: OfferState = {
   reviewSendingError: null,
 };
 
-const offerReducer = createReducer(initialState, (builder) => {
+const offerReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(setOfferDataLoading, (state, action) => {
       state.offerDataId = action.payload;

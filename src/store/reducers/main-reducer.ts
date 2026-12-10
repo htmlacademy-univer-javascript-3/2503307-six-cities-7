@@ -6,6 +6,7 @@ import {
   setOffersLoadingError,
 } from '../action';
 import type {Offer} from '../../types/offer';
+import {DEFAULT_CITY} from '../../constants';
 
 export type MainState = {
   city: string;
@@ -14,14 +15,14 @@ export type MainState = {
   offersLoadingError: string | null;
 };
 
-const initialState: MainState = {
-  city: 'Paris',
+const INITIAL_STATE: MainState = {
+  city: DEFAULT_CITY,
   offers: [],
   isOffersDataLoading: false,
   offersLoadingError: null,
 };
 
-const mainReducer = createReducer(initialState, (builder) => {
+const mainReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(changeCity, (state, action) => {
       state.city = action.payload;

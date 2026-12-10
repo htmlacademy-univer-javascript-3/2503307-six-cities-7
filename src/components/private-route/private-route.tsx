@@ -5,6 +5,7 @@ import Spinner from '../spinner/spinner';
 import type {RootState} from '../../store';
 import {selectAuthorizationStatus} from '../../store/selectors';
 import {AuthorizationStatus} from '../../store/authorization-status';
+import {AppRoute} from '../../constants';
 
 type PrivateRouteProps = {
   children: ReactNode;
@@ -17,7 +18,7 @@ function PrivateRoute({children}: PrivateRouteProps) {
     return <Spinner />;
   }
 
-  return authorizationStatus === AuthorizationStatus.Auth ? children : <Navigate to="/login" replace />;
+  return authorizationStatus === AuthorizationStatus.Auth ? children : <Navigate to={AppRoute.Login} replace />;
 }
 
 export default PrivateRoute;

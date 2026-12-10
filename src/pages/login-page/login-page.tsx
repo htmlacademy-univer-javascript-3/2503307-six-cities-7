@@ -6,13 +6,13 @@ import type {AppDispatch, RootState} from '../../store';
 import {login} from '../../store/action';
 import {AuthorizationStatus} from '../../store/authorization-status';
 import {selectAuthorizationError, selectAuthorizationStatus} from '../../store/selectors';
-import {CITIES} from '../../mocks/cities';
+import {AppRoute, CITIES, DEFAULT_CITY, getCityUrl} from '../../constants';
 
 function LoginPage() {
   const dispatch = useDispatch<AppDispatch>();
   const authorizationStatus = useSelector((state: RootState) => selectAuthorizationStatus(state));
   const authorizationError = useSelector((state: RootState) => selectAuthorizationError(state));
-  const [randomCity] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)] ?? CITIES[0]);
+  const [randomCity] = useState(() => CITIES[Math.floor(Math.random() * CITIES.length)] ?? DEFAULT_CITY);
 
   const handleLoginFormSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -24,7 +24,7 @@ function LoginPage() {
   };
 
   if (authorizationStatus === AuthorizationStatus.Auth) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={AppRoute.Main} replace />;
   }
 
   return (
@@ -46,7 +46,7 @@ function LoginPage() {
           </form>
         </section>
         <section className="locations locations--login locations--current">
-          <div className="locations__item"><Link className="locations__item-link" to={`/?city=${encodeURIComponent(randomCity)}`}><span>{randomCity}</span></Link></div>
+          <div className="locations__item"><Link className="locations__item-link" to={getCityUrl(randomCity)}><span>{randomCity}</span></Link></div>
         </section>
       </div>
     </main>

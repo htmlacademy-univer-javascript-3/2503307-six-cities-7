@@ -1,5 +1,6 @@
 import {StrictMode} from 'react';
 import {Provider} from 'react-redux';
+import {MemoryRouter} from 'react-router-dom';
 import {fireEvent, render, screen, waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MockAdapter from 'axios-mock-adapter';
@@ -8,7 +9,7 @@ import type {ApiOffer} from '../../types/offer';
 import api, {TOKEN_KEY} from '../../services/api';
 import {checkAuth, fetchOffers} from '../../store/action';
 import {createTestStore} from '../../test-utils';
-import App from './app';
+import {AppRoutes} from './app';
 
 vi.mock('../map/map', () => ({default: () => <div data-testid="map" />}));
 
@@ -47,7 +48,6 @@ describe('App integration', () => {
   beforeEach(() => {
     mockApi.reset();
     localStorage.clear();
-    window.history.replaceState({}, '', '/');
   });
 
   afterEach(() => {
@@ -70,7 +70,9 @@ describe('App integration', () => {
     render(
       <StrictMode>
         <Provider store={store}>
-          <App />
+          <MemoryRouter initialEntries={['/']}>
+            <AppRoutes />
+          </MemoryRouter>
         </Provider>
       </StrictMode>
     );
@@ -94,7 +96,6 @@ describe('App integration', () => {
 
   it('signs in, opens favorites and signs out through the shared header', async () => {
     const user = userEvent.setup();
-    window.history.replaceState({}, '', '/login');
     mockApi
       .onGet('/login').reply(401)
       .onPost('/login', {email: 'guest@example.com', password: 'pass123'})
@@ -107,7 +108,9 @@ describe('App integration', () => {
     await store.dispatch(checkAuth());
     render(
       <Provider store={store}>
-        <App />
+        <MemoryRouter initialEntries={['/login']}>
+          <AppRoutes />
+        </MemoryRouter>
       </Provider>
     );
 

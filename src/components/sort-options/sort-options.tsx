@@ -1,6 +1,7 @@
 import {memo, useState} from 'react';
 import type {KeyboardEvent} from 'react';
-import {SortType} from './sort-type';
+import {KeyboardKey} from '../../constants';
+import {SortType, SortTypeLabel} from './sort-type';
 
 const SORT_TYPES = Object.values(SortType);
 
@@ -22,19 +23,19 @@ const SortOptions = memo(({sortType, onSortChange}: SortOptionsProps) => {
   };
 
   const handleSortOptionKeyDown = (event: KeyboardEvent<HTMLLIElement>, option: SortType) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+    if (event.key === KeyboardKey.Enter || event.key === KeyboardKey.Space) {
       event.preventDefault();
       handleSortOptionClick(option);
     }
   };
 
   const handleSortToggleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+    if (event.key === KeyboardKey.Enter || event.key === KeyboardKey.Space) {
       event.preventDefault();
       handleSortToggleClick();
     }
 
-    if (event.key === 'Escape') {
+    if (event.key === KeyboardKey.Escape) {
       setIsOpen(false);
     }
   };
@@ -50,7 +51,7 @@ const SortOptions = memo(({sortType, onSortChange}: SortOptionsProps) => {
         onClick={handleSortToggleClick}
         onKeyDown={handleSortToggleKeyDown}
       >
-        {sortType}
+        {SortTypeLabel[sortType]}
         <svg className="places__sorting-arrow" width="7" height="4"><use xlinkHref="#icon-arrow-select" /></svg>
       </span>
       <ul className={`places__options places__options--custom${isOpen ? ' places__options--opened' : ''}`} role="listbox">
@@ -70,7 +71,7 @@ const SortOptions = memo(({sortType, onSortChange}: SortOptionsProps) => {
               onClick={handleSortOptionClickEvent}
               onKeyDown={handleSortOptionKeyDownEvent}
             >
-              {option}
+              {SortTypeLabel[option]}
             </li>
           );
         })}

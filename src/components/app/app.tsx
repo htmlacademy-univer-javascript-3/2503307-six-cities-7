@@ -1,4 +1,4 @@
-import {BrowserRouter, Route, Routes, useLocation} from 'react-router-dom';
+import {BrowserRouter, Navigate, Route, Routes, useLocation} from 'react-router-dom';
 import {useSelector} from 'react-redux';
 import FavoritesPage from '../../pages/favorites-page/favorites-page';
 import LoginPage from '../../pages/login-page/login-page';
@@ -15,17 +15,18 @@ import {
   selectFavoritesLoading,
 } from '../../store/selectors';
 import {AuthorizationStatus} from '../../store/authorization-status';
+import {AppRoute} from '../../constants';
 
 function getPageClassName(pathname: string, isFavoritesEmpty: boolean): string {
-  if (pathname === '/') {
+  if (pathname === AppRoute.Main) {
     return 'page page--gray page--main';
   }
 
-  if (pathname === '/login') {
+  if (pathname === AppRoute.Login) {
     return 'page page--gray page--login';
   }
 
-  if (pathname === '/favorites' && isFavoritesEmpty) {
+  if (pathname === AppRoute.Favorites && isFavoritesEmpty) {
     return 'page page--favorites-empty';
   }
 
@@ -48,12 +49,12 @@ function AppRoutes() {
     <div className={pageClassName}>
       <Header />
       <Routes>
-        <Route path="/" element={<MainPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/favorites" element={<PrivateRoute><FavoritesPage /></PrivateRoute>} />
-        <Route path="/offer/:id" element={<OfferPage />} />
-        <Route path="/404" element={<NotFoundPage />} />
-        <Route path="*" element={<NotFoundPage />} />
+        <Route path={AppRoute.Main} element={<MainPage />} />
+        <Route path={AppRoute.Login} element={<LoginPage />} />
+        <Route path={AppRoute.Favorites} element={<PrivateRoute><FavoritesPage /></PrivateRoute>} />
+        <Route path={`${AppRoute.Offer}/:id`} element={<OfferPage />} />
+        <Route path={AppRoute.NotFound} element={<NotFoundPage />} />
+        <Route path={AppRoute.Unknown} element={<Navigate to={AppRoute.NotFound} replace />} />
       </Routes>
     </div>
   );
@@ -67,4 +68,5 @@ function App() {
   );
 }
 
+export {AppRoutes};
 export default App;

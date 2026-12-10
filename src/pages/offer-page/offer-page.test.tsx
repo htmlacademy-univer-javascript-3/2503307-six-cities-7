@@ -56,7 +56,7 @@ describe('OfferPage', () => {
     expect(screen.getByText('A comfortable apartment in the city center.')).toBeInTheDocument();
     expect(screen.getByText('Apartment')).toBeInTheDocument();
     expect(screen.getByText('2 Bedrooms')).toBeInTheDocument();
-    expect(document.querySelectorAll('.offer__gallery .offer__image')).toHaveLength(6);
+    expect(screen.getAllByRole('img', {name: testOffer.title})).toHaveLength(6);
     expect(screen.getAllByText('Alex')).toHaveLength(2);
     expect(screen.getByText('Wi-Fi')).toBeInTheDocument();
     expect(screen.getByText(testReview.comment)).toBeInTheDocument();

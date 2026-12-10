@@ -3,6 +3,7 @@ import {useNavigate} from 'react-router-dom';
 import type {AppDispatch, RootState} from '../../store';
 import {AuthorizationStatus} from '../../store/authorization-status';
 import {toggleFavorite} from '../../store/action';
+import {AppRoute} from '../../constants';
 import {selectAuthorizationStatus} from '../../store/selectors';
 
 type FavoriteButtonProps = {
@@ -21,7 +22,7 @@ function FavoriteButton({offerId, isFavorite, className, iconClassName, iconWidt
 
   const handleFavoriteButtonClick = () => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
-      navigate('/login');
+      navigate(AppRoute.Login);
       return;
     }
 

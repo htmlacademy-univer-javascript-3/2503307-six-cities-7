@@ -7,12 +7,11 @@ import EmptyOffers from '../../components/empty-offers/empty-offers';
 import PlaceList from '../../components/place-list/place-list';
 import SortOptions from '../../components/sort-options/sort-options';
 import {SortType} from '../../components/sort-options/sort-type';
-import {CITIES} from '../../mocks/cities';
+import {CITIES, CITY_QUERY_PARAM, MapSettings} from '../../constants';
 import type {Offer} from '../../types/offer';
 import {changeCity} from '../../store/action';
 import type {AppDispatch, RootState} from '../../store';
 import Spinner from '../../components/spinner/spinner';
-import {DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM} from '../../constants';
 import {selectCity, selectIsOffersDataLoading, selectOffersForCity, selectOffersLoadingError, selectRawOffersForCity} from '../../store/selectors';
 
 function getSortedOffers(offers: Offer[], sortType: SortType): Offer[] {
@@ -45,12 +44,12 @@ function MainPage() {
   const mapCenter = useMemo<[number, number]>(
     () => cityLatitude !== undefined && cityLongitude !== undefined
       ? [cityLatitude, cityLongitude]
-      : DEFAULT_MAP_CENTER,
+      : MapSettings.DefaultCenter,
     [cityLatitude, cityLongitude]
   );
 
   useEffect(() => {
-    const cityFromUrl = searchParams.get('city');
+    const cityFromUrl = searchParams.get(CITY_QUERY_PARAM);
     if (cityFromUrl && CITIES.includes(cityFromUrl) && cityFromUrl !== activeCity) {
       dispatch(changeCity(cityFromUrl));
     }
@@ -58,7 +57,7 @@ function MainPage() {
 
   const handleCityChange = useCallback((city: string) => {
     dispatch(changeCity(city));
-    setSearchParams({city});
+    setSearchParams({[CITY_QUERY_PARAM]: city});
   }, [dispatch, setSearchParams]);
 
   const handleOfferHover = useCallback((offerId: string | null) => {
@@ -81,7 +80,7 @@ function MainPage() {
             <EmptyOffers city={activeCity} />
           )}
           {!isOffersDataLoading && !offersLoadingError && cityOffers.length > 0 && (
-            <section className="cities__places places" data-active-offer={activeOfferId ?? undefined}>
+            <section className="cities__places places">
               <h2 className="visually-hidden">Places</h2>
               <b className="places__found">
                 {cityOffers.length} {cityOffers.length === 1 ? 'place' : 'places'} to stay in {activeCity}
@@ -96,7 +95,7 @@ function MainPage() {
                 offers={rawCityOffers}
                 activeOfferId={activeOfferId}
                 center={mapCenter}
-                zoom={cityLocation?.zoom ?? DEFAULT_MAP_ZOOM}
+                zoom={cityLocation?.zoom ?? MapSettings.DefaultZoom}
               />
             </div>
           )}
