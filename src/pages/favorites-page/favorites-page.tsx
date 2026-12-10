@@ -1,17 +1,33 @@
-import {useMemo} from 'react';
+import {useEffect, useMemo} from 'react';
 import {Link} from 'react-router-dom';
-import {useSelector} from 'react-redux';
+import {useDispatch, useSelector} from 'react-redux';
 import PlaceCard from '../../components/place-card/place-card';
 import type {Offer} from '../../types/offer';
-import type {RootState} from '../../store';
+import type {AppDispatch, RootState} from '../../store';
 import Spinner from '../../components/spinner/spinner';
-import {selectFavoriteOffers, selectFavoritesError, selectFavoritesLoading} from '../../store/selectors';
+import {AppRoute, getCityUrl} from '../../constants';
+import {fetchFavoriteOffers} from '../../store/action';
+import {AuthorizationStatus} from '../../store/authorization-status';
+import {
+  selectAuthorizationStatus,
+  selectFavoriteOffers,
+  selectFavoritesError,
+  selectFavoritesLoading,
+} from '../../store/selectors';
 
 function FavoritesPage() {
+  const dispatch = useDispatch<AppDispatch>();
+  const authorizationStatus = useSelector((state: RootState) => selectAuthorizationStatus(state));
   const favoriteOffers = useSelector((state: RootState) => selectFavoriteOffers(state));
   const isFavoritesLoading = useSelector((state: RootState) => selectFavoritesLoading(state));
   const favoritesError = useSelector((state: RootState) => selectFavoritesError(state));
   const isEmpty = !isFavoritesLoading && !favoritesError && favoriteOffers.length === 0;
+
+  useEffect(() => {
+    if (authorizationStatus === AuthorizationStatus.Auth) {
+      void dispatch(fetchFavoriteOffers());
+    }
+  }, [authorizationStatus, dispatch]);
 
   const favoriteOffersByCity = useMemo(() => favoriteOffers.reduce((cityGroups, offer) => {
     const cityOffers = cityGroups.get(offer.city) ?? [];
@@ -21,7 +37,7 @@ function FavoritesPage() {
   }, new Map<string, Offer[]>()), [favoriteOffers]);
 
   return (
-    <div className={`page${isEmpty ? ' page--favorites-empty' : ''}`}>
+    <>
       <main className={`page__main page__main--favorites${isEmpty ? ' page__main--favorites-empty' : ''}`}>
         <div className="page__favorites-container container">
           {isFavoritesLoading && <Spinner />}
@@ -43,11 +59,19 @@ function FavoritesPage() {
                   <li className="favorites__locations-items" key={city}>
                     <div className="favorites__locations locations locations--current">
                       <div className="locations__item">
-                        <Link className="locations__item-link" to={`/?city=${encodeURIComponent(city)}`}><span>{city}</span></Link>
+                        <Link className="locations__item-link" to={getCityUrl(city)}><span>{city}</span></Link>
                       </div>
                     </div>
                     <div className="favorites__places">
-                      {cityOffers.map((offer) => <PlaceCard offer={offer} cardClassName="favorites__card" key={offer.id} />)}
+                      {cityOffers.map((offer) => (
+                        <PlaceCard
+                          offer={offer}
+                          cardClassName="favorites__card"
+                          imageWrapperClassName="favorites__image-wrapper"
+                          infoClassName="favorites__card-info place-card__info"
+                          key={offer.id}
+                        />
+                      ))}
                     </div>
                   </li>
                 ))}
@@ -56,17 +80,12 @@ function FavoritesPage() {
           )}
         </div>
       </main>
-      {!isFavoritesLoading && !favoritesError && favoriteOffers.length === 0 && (
-        <footer className="footer">
-          <Link className="footer__logo-link" to="/"><img className="footer__logo" src="/img/logo.svg" alt="6 cities logo" width="64" height="33" /></Link>
+      {!isFavoritesLoading && !favoritesError && (
+        <footer className={`footer${favoriteOffers.length > 0 ? ' container' : ''}`}>
+          <Link className="footer__logo-link" to={AppRoute.Main}><img className="footer__logo" src="/img/logo.svg" alt="6 cities logo" width="64" height="33" /></Link>
         </footer>
       )}
-      {!isFavoritesLoading && !favoritesError && favoriteOffers.length > 0 && (
-        <footer className="footer container">
-          <Link className="footer__logo-link" to="/"><img className="footer__logo" src="/img/logo.svg" alt="6 cities logo" width="64" height="33" /></Link>
-        </footer>
-      )}
-    </div>
+    </>
   );
 }
 

@@ -1,6 +1,7 @@
 import {memo, useState} from 'react';
 import type {KeyboardEvent} from 'react';
-import {SortType} from './sort-type';
+import {KeyboardKey} from '../../constants';
+import {SortType, SortTypeLabel} from './sort-type';
 
 const SORT_TYPES = Object.values(SortType);
 
@@ -12,29 +13,29 @@ type SortOptionsProps = {
 const SortOptions = memo(({sortType, onSortChange}: SortOptionsProps) => {
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleToggleClick = () => {
+  const handleSortToggleClick = () => {
     setIsOpen((isMenuOpen) => !isMenuOpen);
   };
 
-  const handleOptionClick = (option: SortType) => {
+  const handleSortOptionClick = (option: SortType) => {
     onSortChange(option);
     setIsOpen(false);
   };
 
-  const handleOptionKeyDown = (event: KeyboardEvent<HTMLLIElement>, option: SortType) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+  const handleSortOptionKeyDown = (event: KeyboardEvent<HTMLLIElement>, option: SortType) => {
+    if (event.key === KeyboardKey.Enter || event.key === KeyboardKey.Space) {
       event.preventDefault();
-      handleOptionClick(option);
+      handleSortOptionClick(option);
     }
   };
 
-  const handleToggleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
+  const handleSortToggleKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
+    if (event.key === KeyboardKey.Enter || event.key === KeyboardKey.Space) {
       event.preventDefault();
-      handleToggleClick();
+      handleSortToggleClick();
     }
 
-    if (event.key === 'Escape') {
+    if (event.key === KeyboardKey.Escape) {
       setIsOpen(false);
     }
   };
@@ -47,26 +48,33 @@ const SortOptions = memo(({sortType, onSortChange}: SortOptionsProps) => {
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
-        onClick={handleToggleClick}
-        onKeyDown={handleToggleKeyDown}
+        onClick={handleSortToggleClick}
+        onKeyDown={handleSortToggleKeyDown}
       >
-        {sortType}
+        {SortTypeLabel[sortType]}
         <svg className="places__sorting-arrow" width="7" height="4"><use xlinkHref="#icon-arrow-select" /></svg>
       </span>
       <ul className={`places__options places__options--custom${isOpen ? ' places__options--opened' : ''}`} role="listbox">
-        {SORT_TYPES.map((option) => (
-          <li
-            className={`places__option${option === sortType ? ' places__option--active' : ''}`}
-            key={option}
-            role="option"
-            aria-selected={option === sortType}
-            tabIndex={0}
-            onClick={() => handleOptionClick(option)}
-            onKeyDown={(event) => handleOptionKeyDown(event, option)}
-          >
-            {option}
-          </li>
-        ))}
+        {SORT_TYPES.map((option) => {
+          const handleSortOptionClickEvent = () => handleSortOptionClick(option);
+          const handleSortOptionKeyDownEvent = (event: KeyboardEvent<HTMLLIElement>) => {
+            handleSortOptionKeyDown(event, option);
+          };
+
+          return (
+            <li
+              className={`places__option${option === sortType ? ' places__option--active' : ''}`}
+              key={option}
+              role="option"
+              aria-selected={option === sortType}
+              tabIndex={0}
+              onClick={handleSortOptionClickEvent}
+              onKeyDown={handleSortOptionKeyDownEvent}
+            >
+              {SortTypeLabel[option]}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

@@ -1,10 +1,11 @@
 import {Link} from 'react-router-dom';
+import {AppRoute} from '../../constants';
 
 function NotFoundPage() {
   return (
-    <main>
+    <main className="page__main">
       <h1>404 Not Found</h1>
-      <Link to="/">Go to the main page</Link>
+      <Link to={AppRoute.Main}>Go to the main page</Link>
     </main>
   );
 }

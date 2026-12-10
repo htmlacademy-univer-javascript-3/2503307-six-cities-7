@@ -32,19 +32,19 @@ const selectFavoriteIds = createSelector(
   (offers) => new Set(offers.map((offer) => offer.id))
 );
 
-function withFavoriteStatus<T extends {id: string; isFavorite: boolean}>(offer: T, favoriteIds: Set<string>): T {
+function applyFavoriteStatus<T extends {id: string; isFavorite: boolean}>(offer: T, favoriteIds: Set<string>): T {
   const isFavorite = favoriteIds.has(offer.id);
   return offer.isFavorite === isFavorite ? offer : {...offer, isFavorite};
 }
 
 export const selectActiveOffer = createSelector(
   [selectRawActiveOffer, selectFavoriteIds],
-  (offer, favoriteIds) => offer ? withFavoriteStatus(offer, favoriteIds) : null
+  (offer, favoriteIds) => offer ? applyFavoriteStatus(offer, favoriteIds) : null
 );
 
 export const selectNearbyOffers = createSelector(
   [selectRawNearbyOffers, selectFavoriteIds],
-  (offers, favoriteIds) => offers.map((offer) => withFavoriteStatus(offer, favoriteIds))
+  (offers, favoriteIds) => offers.map((offer) => applyFavoriteStatus(offer, favoriteIds))
 );
 
 export const selectFavoriteCount = createSelector(
@@ -56,7 +56,7 @@ export const selectOffersForCity = createSelector(
   [selectOffers, selectCity, selectFavoriteIds],
   (offers, city, favoriteIds) => offers
     .filter((offer) => offer.city === city)
-    .map((offer) => withFavoriteStatus(offer, favoriteIds))
+    .map((offer) => applyFavoriteStatus(offer, favoriteIds))
 );
 
 export const selectRawOffersForCity = createSelector(

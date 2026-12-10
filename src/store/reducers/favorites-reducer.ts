@@ -16,14 +16,14 @@ export type FavoritesState = {
   favoriteError: string | null;
 };
 
-const initialState: FavoritesState = {
+const INITIAL_STATE: FavoritesState = {
   favoriteOffers: [],
   isFavoritesLoading: false,
   favoritesError: null,
   favoriteError: null,
 };
 
-const favoritesReducer = createReducer(initialState, (builder) => {
+const favoritesReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(loadFavoriteOffers, (state, action) => {
       state.favoriteOffers = action.payload;

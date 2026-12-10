@@ -1,5 +1,6 @@
 import {memo} from 'react';
 import type {Review} from '../../types/review';
+import {RatingSettings, ReviewDateSettings} from '../../constants';
 
 type ReviewItemProps = {
   review: Review;
@@ -7,10 +8,10 @@ type ReviewItemProps = {
 
 const ReviewItem = memo(({review}: ReviewItemProps) => {
   const reviewDate = new Date(review.date);
-  const formattedDate = new Intl.DateTimeFormat('en-US', {
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC',
+  const formattedDate = new Intl.DateTimeFormat(ReviewDateSettings.Locale, {
+    month: ReviewDateSettings.Month,
+    year: ReviewDateSettings.Year,
+    timeZone: ReviewDateSettings.TimeZone,
   }).format(reviewDate);
 
   return (
@@ -24,7 +25,7 @@ const ReviewItem = memo(({review}: ReviewItemProps) => {
       <div className="reviews__info">
         <div className="reviews__rating rating">
           <div className="reviews__stars rating__stars">
-            <span style={{width: `${review.rating * 20}%`}} />
+            <span style={{width: `${review.rating * RatingSettings.PercentageFactor}%`}} />
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

@@ -12,13 +12,13 @@ export type UserState = {
   authorizationError: string | null;
 };
 
-const initialState: UserState = {
+const INITIAL_STATE: UserState = {
   authorizationStatus: AuthorizationStatus.Unknown,
   userEmail: null,
   authorizationError: null,
 };
 
-const userReducer = createReducer(initialState, (builder) => {
+const userReducer = createReducer(INITIAL_STATE, (builder) => {
   builder
     .addCase(setAuthorizationStatus, (state, action) => {
       state.authorizationStatus = action.payload;

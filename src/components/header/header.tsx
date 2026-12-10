@@ -2,6 +2,7 @@ import {Link} from 'react-router-dom';
 import {useDispatch, useSelector} from 'react-redux';
 import type {AppDispatch, RootState} from '../../store';
 import {logout} from '../../store/action';
+import {AppRoute} from '../../constants';
 import {AuthorizationStatus} from '../../store/authorization-status';
 import {
   selectAuthorizationError,
@@ -28,7 +29,7 @@ function Header() {
       <div className="container">
         <div className="header__wrapper">
           <div className="header__left">
-            <Link className="header__logo-link" to="/">
+            <Link className="header__logo-link" to={AppRoute.Main}>
               <img className="header__logo" src="/img/logo.svg" alt="6 cities logo" width="81" height="41" />
             </Link>
           </div>
@@ -37,7 +38,7 @@ function Header() {
               {authorizationStatus === AuthorizationStatus.Auth ? (
                 <>
                   <li className="header__nav-item user">
-                    <Link className="header__nav-link header__nav-link--profile" to="/favorites">
+                    <Link className="header__nav-link header__nav-link--profile" to={AppRoute.Favorites}>
                       <div className="header__avatar-wrapper user__avatar-wrapper" />
                       <span className="header__user-name user__name">{userEmail}</span>
                       <span className="header__favorite-count">{favoriteCount}</span>
@@ -51,7 +52,7 @@ function Header() {
                 </>
               ) : (
                 <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/login">Sign in</Link>
+                  <Link className="header__nav-link" to={AppRoute.Login}>Sign in</Link>
                 </li>
               )}
             </ul>

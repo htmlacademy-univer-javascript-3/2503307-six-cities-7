@@ -1,7 +1,7 @@
 import {render, screen} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {describe, expect, it, vi} from 'vitest';
-import {SortType} from './sort-type';
+import {SortType, SortTypeLabel} from './sort-type';
 import SortOptions from './sort-options';
 
 describe('SortOptions', () => {
@@ -19,7 +19,7 @@ describe('SortOptions', () => {
     render(<SortOptions sortType={SortType.Popular} onSortChange={onSortChange} />);
 
     await user.click(screen.getByRole('button', {name: SortType.Popular}));
-    await user.click(screen.getByRole('option', {name: SortType.PriceLowToHigh}));
+    await user.click(screen.getByRole('option', {name: SortTypeLabel[SortType.PriceLowToHigh]}));
 
     expect(onSortChange).toHaveBeenCalledWith(SortType.PriceLowToHigh);
     expect(screen.getByRole('button', {name: SortType.Popular})).toHaveAttribute('aria-expanded', 'false');

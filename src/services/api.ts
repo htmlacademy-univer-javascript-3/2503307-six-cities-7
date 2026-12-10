@@ -1,14 +1,25 @@
 import axios from 'axios';
+import {StatusCodes} from 'http-status-codes';
 
-const API_URL = 'https://14.design.htmlacademy.pro/six-cities';
-const REQUEST_TIMEOUT = 5000;
+const ApiSettings = {
+  Url: 'https://14.design.htmlacademy.pro/six-cities',
+  Timeout: 5000,
+} as const;
 
 export const createAPI = () => axios.create({
-  baseURL: API_URL,
-  timeout: REQUEST_TIMEOUT,
+  baseURL: ApiSettings.Url,
+  timeout: ApiSettings.Timeout,
 });
 
 export const TOKEN_KEY = 'six-cities-token';
+
+export const ApiRoute = {
+  Offers: '/offers',
+  Favorite: '/favorite',
+  Comments: '/comments',
+  Login: '/login',
+  Logout: '/logout',
+} as const;
 
 const api = createAPI();
 
@@ -23,7 +34,7 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    if (axios.isAxiosError(error) && error.response?.status === 401) {
+    if (axios.isAxiosError(error) && error.response?.status === StatusCodes.UNAUTHORIZED) {
       localStorage.removeItem(TOKEN_KEY);
     }
     return Promise.reject(error);

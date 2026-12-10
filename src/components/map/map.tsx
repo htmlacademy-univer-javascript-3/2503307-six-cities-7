@@ -2,21 +2,26 @@ import {memo, useEffect, useRef} from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './map.css';
+import {MapSettings} from '../../constants';
 import type {Offer} from '../../types/offer';
 
-const DEFAULT_CENTER: [number, number] = [48.85661, 2.351499];
-const INITIAL_ZOOM = 12;
-const TILE_LAYER_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
-const TILE_LAYER_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+const TileLayerSettings = {
+  Url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+  Attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+} as const;
+const MarkerSettings = {
+  IconSize: [27, 39] as [number, number],
+  IconAnchor: [13, 39] as [number, number],
+} as const;
 const DEFAULT_MARKER_ICON = L.icon({
   iconUrl: '/img/pin.svg',
-  iconSize: [27, 39],
-  iconAnchor: [13, 39],
+  iconSize: MarkerSettings.IconSize,
+  iconAnchor: MarkerSettings.IconAnchor,
 });
 const ACTIVE_MARKER_ICON = L.icon({
   iconUrl: '/img/pin-active.svg',
-  iconSize: [27, 39],
-  iconAnchor: [13, 39],
+  iconSize: MarkerSettings.IconSize,
+  iconAnchor: MarkerSettings.IconAnchor,
 });
 
 type CityMapProps = {
@@ -27,7 +32,7 @@ type CityMapProps = {
   mapClassName?: string;
 };
 
-const CityMap = memo(({offers, activeOfferId, center = DEFAULT_CENTER, zoom = INITIAL_ZOOM, mapClassName = 'cities__map map'}: CityMapProps) => {
+const CityMap = memo(({offers, activeOfferId, center = MapSettings.DefaultCenter, zoom = MapSettings.DefaultZoom, mapClassName = 'cities__map map'}: CityMapProps) => {
   const mapElementRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
@@ -43,7 +48,7 @@ const CityMap = memo(({offers, activeOfferId, center = DEFAULT_CENTER, zoom = IN
     }
 
     const map = L.map(mapElement).setView(initialCenterRef.current, initialZoomRef.current);
-    L.tileLayer(TILE_LAYER_URL, {attribution: TILE_LAYER_ATTRIBUTION}).addTo(map);
+    L.tileLayer(TileLayerSettings.Url, {attribution: TileLayerSettings.Attribution}).addTo(map);
     markerLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
@@ -78,7 +83,7 @@ const CityMap = memo(({offers, activeOfferId, center = DEFAULT_CENTER, zoom = IN
     markersRef.current.forEach((marker, offerId) => {
       marker.setIcon(offerId === activeOfferId ? ACTIVE_MARKER_ICON : DEFAULT_MARKER_ICON);
     });
-  }, [activeOfferId]);
+  }, [activeOfferId, offers]);
 
   return (
     <section className={mapClassName}>

@@ -3,6 +3,7 @@ import {useNavigate} from 'react-router-dom';
 import type {AppDispatch, RootState} from '../../store';
 import {AuthorizationStatus} from '../../store/authorization-status';
 import {toggleFavorite} from '../../store/action';
+import {AppRoute} from '../../constants';
 import {selectAuthorizationStatus} from '../../store/selectors';
 
 type FavoriteButtonProps = {
@@ -19,9 +20,9 @@ function FavoriteButton({offerId, isFavorite, className, iconClassName, iconWidt
   const navigate = useNavigate();
   const authorizationStatus = useSelector((state: RootState) => selectAuthorizationStatus(state));
 
-  const handleClick = () => {
+  const handleFavoriteButtonClick = () => {
     if (authorizationStatus !== AuthorizationStatus.Auth) {
-      navigate('/login');
+      navigate(AppRoute.Login);
       return;
     }
 
@@ -33,7 +34,7 @@ function FavoriteButton({offerId, isFavorite, className, iconClassName, iconWidt
       className={`${className}${isFavorite ? ` ${className}--active` : ''} button`}
       type="button"
       aria-pressed={isFavorite}
-      onClick={handleClick}
+      onClick={handleFavoriteButtonClick}
     >
       <svg className={iconClassName} width={iconWidth} height={iconHeight}>
         <use xlinkHref="#icon-bookmark" />

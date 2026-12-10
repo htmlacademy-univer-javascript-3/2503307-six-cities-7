@@ -1,10 +1,11 @@
 import {render, screen} from '@testing-library/react';
 import {Provider} from 'react-redux';
+import {MemoryRouter} from 'react-router-dom';
 import {describe, expect, it, vi} from 'vitest';
 import {createTestStore} from '../../test-utils';
 import {AuthorizationStatus} from '../../store/authorization-status';
 import {setAuthorizationStatus} from '../../store/action';
-import App from './app';
+import {AppRoutes} from './app';
 
 vi.mock('../../pages/main-page/main-page', () => ({default: () => <h1>Main route</h1>}));
 vi.mock('../../pages/login-page/login-page', () => ({default: () => <h1>Login route</h1>}));
@@ -13,13 +14,14 @@ vi.mock('../../pages/offer-page/offer-page', () => ({default: () => <h1>Offer ro
 vi.mock('../../pages/not-found-page/not-found-page', () => ({default: () => <h1>Not found route</h1>}));
 
 function renderAtPath(path: string, authorizationStatus = AuthorizationStatus.NoAuth) {
-  window.history.replaceState({}, '', path);
   const store = createTestStore();
   store.dispatch(setAuthorizationStatus(authorizationStatus));
 
   return render(
     <Provider store={store}>
-      <App />
+      <MemoryRouter initialEntries={[path]}>
+        <AppRoutes />
+      </MemoryRouter>
     </Provider>
   );
 }
@@ -46,5 +48,18 @@ describe('App routing', () => {
     renderAtPath('/favorites', AuthorizationStatus.NoAuth);
 
     expect(screen.getByRole('heading', {name: 'Login route'})).toBeInTheDocument();
+  });
+
+  it.each([
+    ['/', AuthorizationStatus.NoAuth, 'page--main'],
+    ['/login', AuthorizationStatus.NoAuth, 'page--login'],
+    ['/favorites', AuthorizationStatus.Auth, 'page--favorites-empty'],
+    ['/offer/offer-1', AuthorizationStatus.NoAuth, 'page'],
+    ['/unknown', AuthorizationStatus.NoAuth, 'page'],
+  ] as const)('renders the shared header inside the page shell for %s', (path, status, pageClass) => {
+    const {container} = renderAtPath(path, status);
+
+    expect(container.firstElementChild).toHaveClass(pageClass);
+    expect(screen.getByRole('banner')).toBeInTheDocument();
   });
 });
